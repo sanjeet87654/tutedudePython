@@ -91,7 +91,13 @@ Sab settings `bhidu/config.py` me hain:
 
 ### "Microphone setup nahi ho raha" / mic kaam nahi kar raha
 Isi order me try karo:
-1. **PyAudio install karo** (sabse common wajah — mic ke liye yahi chahiye):
+0. **Error me `No module named 'aifc'` ya `'audioop'` dikhe?** Tum **Python 3.13**
+   par ho (3.13 me ye modules hata diye gaye hain). Fix:
+   ```bat
+   pip install --upgrade "SpeechRecognition>=3.14"
+   ```
+   (Yeh `standard-aifc` + `audioop-lts` backports khud install kar deta hai.)
+1. **PyAudio install karo** (mic ke liye yahi chahiye):
    ```bat
    pip install pyaudio
    ```

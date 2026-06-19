@@ -68,9 +68,18 @@ class Listener:
         try:
             import speech_recognition as sr  # noqa: WPS433
         except ImportError as exc:
+            missing = exc.name or ""
+            if missing in {"aifc", "audioop", "sunau", "chunk"}:
+                # Python 3.13 me ye stdlib modules hata diye gaye hain.
+                raise MicSetupError(
+                    f"Python 3.13 par '{missing}' module hata diya gaya hai. Fix:\n"
+                    "  pip install --upgrade \"SpeechRecognition>=3.14\"\n"
+                    "(yeh standard-aifc + audioop-lts backports khud install karta hai)"
+                ) from exc
             raise MicSetupError(
-                "SpeechRecognition install nahi hai. Chalao: "
-                "pip install SpeechRecognition"
+                "SpeechRecognition load nahi hua. Chalao: "
+                "pip install --upgrade \"SpeechRecognition>=3.14\"\n"
+                f"Detail: {exc}"
             ) from exc
 
         try:
@@ -142,9 +151,13 @@ def list_microphones() -> List[str]:
     """Available microphone input devices (index: naam) print karo."""
     try:
         import speech_recognition as sr  # noqa: WPS433
-    except ImportError:
-        print("[Bhidu] SpeechRecognition install nahi hai: "
-              "pip install SpeechRecognition")
+    except ImportError as exc:
+        if (exc.name or "") in {"aifc", "audioop", "sunau", "chunk"}:
+            print(f"[Bhidu] Python 3.13 par '{exc.name}' hata diya gaya hai. "
+                  "Fix: pip install --upgrade \"SpeechRecognition>=3.14\"")
+        else:
+            print("[Bhidu] SpeechRecognition load nahi hua: "
+                  "pip install --upgrade \"SpeechRecognition>=3.14\"")
         return []
     try:
         names = sr.Microphone.list_microphone_names()

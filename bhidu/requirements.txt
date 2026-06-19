@@ -1,7 +1,9 @@
 # Bhidu ki dependencies. Versions stable/old hain (supply-chain safety).
 #
 # --- Core (voice mode ke liye zaroori) ---
-SpeechRecognition==3.10.4   # mic se sun-na (Google Web Speech API)
+# 3.14+ Python 3.13 ko support karta hai (standard-aifc + audioop-lts khud
+# install karta hai, kyunki 3.13 me aifc/audioop hata diye gaye hain).
+SpeechRecognition==3.14.3   # mic se sun-na (Google Web Speech API)
 pyttsx3==2.90               # offline text-to-speech (Windows SAPI5)
 PyAudio==0.2.14             # microphone access (SpeechRecognition ke liye)
 #
