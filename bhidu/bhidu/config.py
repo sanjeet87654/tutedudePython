@@ -7,7 +7,7 @@ ke shortcuts customise kar sakte hain.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 
 # Default applications jinhe Bhidu Windows par khol sakta hai.
@@ -86,6 +86,10 @@ class Config:
     # Mic ke saamne kitni der tak ek command sune (seconds).
     listen_timeout: int = 6
     phrase_time_limit: int = 8
+
+    # Kaunsa microphone use karna hai (index). None = system default.
+    # Indexes dekhne ke liye: python main.py --list-mics
+    mic_index: Optional[int] = None
 
     # Notes is file me save hote hain (home directory me).
     notes_filename: str = "bhidu_notes.txt"

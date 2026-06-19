@@ -89,14 +89,28 @@ Sab settings `bhidu/config.py` me hain:
 
 ## 🧩 Troubleshooting
 
-- **`PyAudio` install nahi ho raha (Windows)?** Naye Python par usually `pip` se
-  ho jata hai. Agar error aaye to try karo:
-  ```bat
-  pip install pipwin
-  pipwin install pyaudio
-  ```
-- **Bhidu sun nahi raha?** Mic ka access on hai? Windows Settings → Privacy →
-  Microphone check karo. Shaant jagah par bolo.
+### "Microphone setup nahi ho raha" / mic kaam nahi kar raha
+Isi order me try karo:
+1. **PyAudio install karo** (sabse common wajah — mic ke liye yahi chahiye):
+   ```bat
+   pip install pyaudio
+   ```
+   Agar fail ho:
+   ```bat
+   pip install pipwin
+   pipwin install pyaudio
+   ```
+2. **Mic permission ON karo:** Windows **Settings → Privacy & security →
+   Microphone** → "Microphone access" ON + "Let desktop apps access your
+   microphone" ON.
+3. **Default mic set karo:** **Settings → System → Sound → Input** me apna mic
+   select karo.
+4. **Konsa mic use ho raha hai dekho / chuno:**
+   ```bat
+   python main.py --list-mics      REM saare mics index ke saath
+   python main.py --mic 1          REM index 1 wala mic use karo
+   ```
+
 - **Awaaz nahi aa rahi (TTS)?** Bhidu fir bhi screen par jawab print karta hai.
   `--voice` se doosri voice try karo.
 - **Mic bilkul nahi hai?** `python main.py --text` se text mode me sab try karo.

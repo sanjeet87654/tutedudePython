@@ -7,9 +7,13 @@ to `TextListener` use karke keyboard se commands type kiye ja sakte hain.
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import List, Optional
 
 from .config import Config
+
+
+class MicSetupError(RuntimeError):
+    """Microphone/STT setup fail hone par raise hota hai (saaf message ke saath)."""
 
 
 class Speaker:
@@ -60,17 +64,38 @@ class Listener:
         self._sr = None
         self._recognizer = None
         self._mic = None
+
         try:
             import speech_recognition as sr  # noqa: WPS433
+        except ImportError as exc:
+            raise MicSetupError(
+                "SpeechRecognition install nahi hai. Chalao: "
+                "pip install SpeechRecognition"
+            ) from exc
 
-            self._sr = sr
-            self._recognizer = sr.Recognizer()
-            self._mic = sr.Microphone()
+        try:
+            import pyaudio  # noqa: F401, WPS433
+        except ImportError as exc:
+            raise MicSetupError(
+                "PyAudio install nahi hai (microphone ke liye zaroori). Chalao:\n"
+                "  pip install pyaudio\n"
+                "agar fail ho to:\n"
+                "  pip install pipwin && pipwin install pyaudio"
+            ) from exc
+
+        self._sr = sr
+        self._recognizer = sr.Recognizer()
+        try:
+            self._mic = sr.Microphone(device_index=config.mic_index)
             with self._mic as source:
                 self._recognizer.adjust_for_ambient_noise(source, duration=0.6)
         except Exception as exc:  # pragma: no cover - depends on mic hardware
-            raise RuntimeError(
-                "Microphone setup nahi ho paya. PyAudio install hai? "
+            raise MicSetupError(
+                "Microphone open nahi hua. Check karo:\n"
+                "  1) Mic laptop se juda/on hai\n"
+                "  2) Windows Settings > Privacy > Microphone me access ON hai\n"
+                "  3) Settings > System > Sound > Input me default mic set hai\n"
+                "Available mics dekhne ke liye: python main.py --list-mics\n"
                 f"Detail: {exc}"
             ) from exc
 
@@ -113,6 +138,32 @@ class TextListener:
         return text or None
 
 
+def list_microphones() -> List[str]:
+    """Available microphone input devices (index: naam) print karo."""
+    try:
+        import speech_recognition as sr  # noqa: WPS433
+    except ImportError:
+        print("[Bhidu] SpeechRecognition install nahi hai: "
+              "pip install SpeechRecognition")
+        return []
+    try:
+        names = sr.Microphone.list_microphone_names()
+    except Exception as exc:
+        print("[Bhidu] Mic list nahi mil payi (PyAudio install hai?). "
+              f"Detail: {exc}")
+        print("[Bhidu] Install: pip install pyaudio  "
+              "(ya: pip install pipwin && pipwin install pyaudio)")
+        return []
+    if not names:
+        print("[Bhidu] Koi microphone device nahi mila.")
+        return []
+    print("[Bhidu] Available microphones (index: naam):")
+    for index, name in enumerate(names):
+        print(f"  {index}: {name}")
+    print("[Bhidu] Kisi ek ko use karne ke liye: python main.py --mic <index>")
+    return list(names)
+
+
 def build_speaker(config: Config) -> Speaker:
     return Speaker(config)
 
@@ -123,7 +174,7 @@ def build_listener(config: Config, text_mode: bool):
         return TextListener(config)
     try:
         return Listener(config)
-    except RuntimeError as exc:
+    except MicSetupError as exc:
         print(f"[Bhidu] {exc}")
-        print("[Bhidu] Mic nahi mila, text mode par switch kar raha hoon.")
+        print("[Bhidu] Mic setup fail - filhaal text mode par switch kar raha hoon.")
         return TextListener(config)
